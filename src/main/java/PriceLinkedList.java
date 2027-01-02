@@ -28,9 +28,35 @@ public class PriceLinkedList {
             this.size++;
         }
         else {
-            this.tail.setNext(node);
-            node.setPrev(this.tail);
-            this.tail = node;
+
+            int currentIndex = 0;
+            PriceNode currentNode = this.head;
+
+            while (currentIndex < this.size && node.getPrice() < currentNode.getPrice() && currentNode != node) {
+                currentNode = currentNode.getNext();
+                currentIndex++;
+            }
+
+            if (currentIndex == 0) {
+                this.head.setPrev(node);
+                node.setNext(this.head);
+                this.head = node;
+            }
+            else if (currentIndex == this.size) {
+                this.tail.setNext(node);
+                node.setPrev(this.tail);
+                this.tail = node;
+            }
+            else {
+                PriceNode prevNode = currentNode.getPrev();
+
+                prevNode.setNext(node);
+                node.setPrev(prevNode);
+
+                currentNode.setPrev(node);
+                node.setNext(currentNode);
+            }
+
             this.size++;
         }
 
@@ -46,20 +72,22 @@ public class PriceLinkedList {
         else if (node == head) {
             this.head.getNext().setPrev(null);
             this.head = this.head.getNext();
-            node.setPrev(null);
+            node.setNext(null);
+            this.size--;
         }
         else if (node == tail) {
             this.tail.getPrev().setNext(null);
             this.tail = this.tail.getPrev();
             node.setPrev(null);
+            this.size--;
         }
         else {
             node.getPrev().setNext(node.getNext());
             node.getNext().setPrev(node.getPrev());
             node.setNext(null);
             node.setPrev(null);
+            this.size--;
         }
-        this.size--;
 
         this.updateMinimum();
     }
@@ -96,13 +124,24 @@ public class PriceLinkedList {
         this.head = null;
         this.tail = null;
         this.size = 0;
+        this.minimum = Double.MAX_VALUE;
     }
 
-    public void printList() {
+    public void printListFromHead() {
         PriceNode currentNode = head;
+
         while (currentNode != null) {
-            System.out.print(currentNode.getPrice() + " ");
+            System.out.println(currentNode.getPrice());
             currentNode = currentNode.getNext();
+        }
+    }
+
+    public void printListFromTail() {
+        PriceNode currentNode = tail;
+
+        while (currentNode != null) {
+            System.out.println(currentNode.getPrice());
+            currentNode = currentNode.getPrev();
         }
     }
 }
